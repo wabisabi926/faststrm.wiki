@@ -1,5 +1,3 @@
-# FastStrm Wiki
-
 > 🏠 **首页** | 项目介绍与快速上手请看 [Readme.md](https://github.com/wabisabi926/faststrm#readme)
 
 ---

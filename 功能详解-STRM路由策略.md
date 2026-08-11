@@ -1,5 +1,3 @@
-# STRM 路由策略
-
 当 `enable302: true` 时，播放器请求 faststrm 的 `/api/strm` 接口，faststrm 根据**规则引擎**自动决策走 302 重定向还是代理中转。
 
 ---

@@ -1,5 +1,3 @@
-# Telegram 通知
-
 Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事件、删除同步等。
 
 ---
