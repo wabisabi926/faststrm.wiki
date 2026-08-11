@@ -1,8 +1,8 @@
-# 功能详解 - Telegram 通知
-
-## 概述
+# Telegram 通知
 
 Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事件、删除同步等。
+
+---
 
 ## Bot 配置
 
@@ -19,11 +19,11 @@ Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事
 2. 浏览器访问：`https://api.telegram.org/bot<TOKEN>/getUpdates`
 3. 在返回的 JSON 中找到 `chat.id`
 
-> 群组通知：把 Bot 加入群组，Chat ID 通常为负数（如 `-1001234567890`）。
+> 💡 群组通知：把 Bot 加入群组，Chat ID 通常为负数（如 `-1001234567890`）。
 
 ### 3. faststrm 配置
 
-进入「设置」→「Telegram 通知」：
+进入「通知」→「TG 通知」页面：
 
 | 字段 | 说明 |
 |------|------|
@@ -32,7 +32,18 @@ Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事
 | 启用通知 | 总开关 |
 | 允许的用户 | 允许通过 Bot 交互的用户 ID（可选） |
 
-[📸 此处需截图：Telegram 配置卡片]
+### BotFather 权限命令
+
+配置 Bot 时，以下命令需在 BotFather 中执行以授予对应权限：
+
+| 命令 | 权限说明 |
+|------|----------|
+| `/setprivacy` → `Disable` | 允许 Bot 读取群组消息（群聊交互必需） |
+| `/setjoingroups` → `Enable` | 允许 Bot 加入群组 |
+
+> 💡 页面上会直接显示需要执行的 BotFather 命令，方便对照操作。
+
+---
 
 ## 通知类型
 
@@ -48,8 +59,8 @@ Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事
 
 | 事件 | 消息内容 |
 |------|----------|
-| 媒体入库 | 标题 + 类型 + 路径 + 海报（如有） |
-| 媒体删除 | 标题 + 类型（生活监控触发） |
+| 媒体入库 | 标题 + 类型 + 路径 |
+| 媒体删除 | 标题 + 类型 |
 | 播放开始 | 标题 + 客户端 + 用户 |
 | 播放结束 | 标题 + 播放进度 + 停止位置 |
 
@@ -57,8 +68,10 @@ Fast Strm 支持通过 Telegram Bot 推送通知，包括任务状态、Emby 事
 
 | 事件 | 消息内容 |
 |------|----------|
-| Emby 删除同步 | 标题 + 类型 + 删除文件数 + 清理目录数 |
+| Emby 删除同步 | 标题 + 类型 + 删除文件数 |
 | Dry-run 模式 | 带 `[Dry-run]` 标记 |
+
+---
 
 ## 剧集缓冲合并
 
@@ -70,18 +83,22 @@ Emby 入库电视剧时，单集会逐个推送事件。faststrm 会缓冲合并
 
 > 避免一季 24 集入库时刷屏 24 条消息。
 
+---
+
 ## Webhook vs 轮询
 
-faststrm 支持两种 TG 通知发送方式：
+| 方式 | 说明 | 适用场景 |
+|------|------|----------|
+| **轮询（推荐）** | faststrm 主动调 `sendMessage` API 推送通知 | 本地 NAS / 内网部署，无需公网 |
+| Webhook | TG 服务器回调 faststrm，需公网可达 | 需要双向交互（Bot 指令回复） |
 
-| 方式 | 说明 | 适用 |
-|------|------|------|
-| 轮询（默认） | 主动调 `sendMessage` API | 单向通知，简单 |
-| Webhook | 设置 `webhookUrl`，TG 回调 | 需要双向交互 |
+> 💡 **推荐轮询模式**：大多数本地 NAS / 内网部署场景无需公网 IP，轮询模式开箱即用。Webhook 模式需要 faststrm 可被外网访问，适用于需要用户通过 Bot 指令交互的高级场景。
+>
+> 轮询模式下，Webhook 信息卡片会自动隐藏，界面更简洁。
 
-> 大多数场景用默认轮询即可。Webhook 模式用于需要用户回复 Bot 指令的场景。
+---
 
-## 交互指令（可选）
+## 交互指令
 
 配置 `allowedUsers` 后，被允许的用户可以与 Bot 交互：
 
@@ -93,23 +110,7 @@ faststrm 支持两种 TG 通知发送方式：
 
 > 交互功能依赖 Webhook 模式。
 
-## 消息格式
-
-通知使用 Markdown 格式，示例：
-
-```
-🎬 *媒体入库*
-*标题*: 小王子
-*类型*: 电影
-*路径*: /电影/小王子 (2015).mkv
-
-✅ *任务完成*
-*任务*: 电影同步
-*账号*: 我的115
-*生成*: 12 个 STRM
-*删除*: 3 个孤儿
-*耗时*: 45 秒
-```
+---
 
 ## 故障排查
 
@@ -118,4 +119,10 @@ faststrm 支持两种 TG 通知发送方式：
 | 收不到通知 | Chat ID 错误 | 重新获取 getUpdates |
 | 401 Unauthorized | Token 错误 | 重新从 BotFather 获取 |
 | 403 Forbidden | Bot 未加入群组 | 把 Bot 加入目标群组 |
-| 429 Too Many Requests | 发送过频 | 剧集缓冲合并已处理，如仍频控调整窗口 |
+| 429 Too Many Requests | 发送过频 | 剧集缓冲合并已处理 |
+
+### 手动验证 Token
+
+```bash
+curl https://api.telegram.org/bot<TOKEN>/getMe
+```
