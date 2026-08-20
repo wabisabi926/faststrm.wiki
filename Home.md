@@ -14,19 +14,23 @@
 >
 > ✅ **异常主动通知** — Cookie 过期、账号异常，Telegram 第一时间推送，不用自己盯着看
 >
-> ✅ **Docker 一键启动** — 一行命令搞定，5 分钟内看完第一部电影
+> ✅ **Docker / 飞牛一键启动** — 一行命令搞定，5 分钟内看完第一部电影
 
 ---
 
 ## 📌 版本公告
 
-> **🎉 v0.8.6 已发布**
+> **🎉 v0.9.2 已发布 — Go 架构全面升级 + 功能增强**
 >
-> - 🔧 **Telegram 轮询自启动**：新增 `autoPolling` 配置项，服务启动时自动启动轮询，支持运行时自愈
-> - 🎨 **移动端 UI 优化**：表格/Dialog/网格响应式修复，页面居中对齐统一
-> - 📊 **统一日志系统**：新增 `logger.ts`，迁移 ~80 处 console 调用，高频日志降噪
-> - 🏗️ **代码架构优化**：大文件拆分，新增健康检查端点 `/api/health`
-> - 🔧 **TG 通知 UI 增强**：新增「启动时自动轮询」复选框
+> - 🏗️ **Go 重构**：彻底移除 Next.js，改为 Go + go-zero 单二进制架构，前端 Vite+React 通过 `go:embed` 嵌入
+> - 🔄 **端口统一**：从 3000 端口变更为 8090，单端口托管前端 SPA 和 API
+> - 🔔 **TG 交互式菜单**：支持任务管理、监控控制、系统状态查询等操作
+> - 🌐 **通用 Webhook**：支持企业微信、飞书、钉钉等多渠道通知
+> - 🧹 **UUID 缓存清理**：全量同步时生成 UUID 缓存，清理时直接对比，提升效率
+> - 🔒 **安全加固**：路径穿越防护、错误处理完善、AES-256-GCM 加密存储
+> - 📊 **内存优先存储**：AccountStore 改造为内存优先 + 异步刷盘架构，读写性能大幅提升
+> - 🎨 **UI 黑白风格**：统一黑白配色，响应式优化
+> - 📦 **飞牛 fNOS 原生支持**：一键打包部署到飞牛 NAS
 > - 完整变更说明：[GitHub Releases](https://github.com/wabisabi926/faststrm/releases)
 
 ---
@@ -39,6 +43,7 @@
 |:----:|------|---------|
 | 1 | **[快速开始](快速开始)** | 新用户 — 从部署到播放的完整流程 |
 | 2 | **[配置参考](配置说明)** | 高级用户 — settings.json 全字段参考 |
+| 3 | **[飞牛打包部署](飞牛打包部署)** | 飞牛 NAS 用户 — .fpk 包安装指南 |
 
 ### ⚙️ 核心功能
 
@@ -81,13 +86,35 @@
 
 | 层级 | 技术选型 |
 |------|---------|
-| 前端 / 后端一体化 | **Next.js 15** (App Router + TypeScript + Turbopack) |
+| 前端 / 后端一体化 | **Go + go-zero** 单二进制架构 |
+| 前端 UI | **Vite + React** SPA，通过 `go:embed` 嵌入二进制 |
 | UI 组件 | **shadcn/ui** + **Tailwind CSS** + **Radix UI** |
-| 数据库 | **SQLite** (better-sqlite3) |
+| 数据库 | **SQLite**（本地嵌入式，file_path / sync_del 持久化） |
 | 115 协议 | p115client 理念自研 SDK（Web + iOS API 双通道） |
 | 任务调度 | 原生 async 调度器 + cron 表达式 |
 | 速率控制 | 账号级令牌桶 + 指数退避重试 |
-| 部署 | **Docker**（linux/amd64 + linux/arm64） |
+| 部署 | **Docker**（linux/amd64 + linux/arm64）+ **飞牛 fNOS** (.fpk) |
+| 反向代理 | **纯 Go 反向代理**（原生 302/Range 兼容，无额外 Nginx 依赖） |
+
+---
+
+## 📦 快速部署
+
+### Docker Compose（推荐）
+
+```bash
+git clone -b go https://github.com/wabisabi926/faststrm.git
+cd faststrm
+docker-compose up -d
+```
+
+### 飞牛 fNOS
+
+1. 进入 [GitHub Releases](https://github.com/wabisabi926/faststrm/releases) 下载对应架构的 .fpk 包
+2. 飞牛 Web 管理端 → 应用中心 → 手动安装 → 上传 .fpk 文件
+3. 访问 `http://<飞牛NAS-IP>:8090`
+
+> 📖 完整部署流程：[安装部署](安装部署) | [飞牛打包部署](飞牛打包部署)
 
 ---
 
