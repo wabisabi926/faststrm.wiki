@@ -20,17 +20,21 @@
 
 ## 📌 版本公告
 
-> **🎉 v1.0.9 已发布 — Windows 系统托盘 + 移动端 UI 全面优化 + Emby 通知热更新**
->
-> - 🖥️ **Windows 系统托盘**：新增托盘图标、状态菜单、服务器状态实时显示
-> - 📱 **移动端 UI 全面优化**：Tab 栏防换行、卡片更紧凑、保存按钮固定、响应式布局
-> - 🔔 **Emby 通知热更新**：修改 Emby 配置后立即生效，无需重启服务
-> - 🔐 **账号安全模块**：独立账号安全 Tab，支持账号锁定/解锁与安全策略
-> - 🚪 **默认路由调整**：主页默认进入 /account 账户管理页
-> - 📦 **Windows 打包增强**：嵌入应用图标、系统托盘支持
-> - 🐛 **Bug 修复**：解决浏览器缓存旧版本、115 扫码登录 iOS 系列兼容等问题
->
-> 完整变更说明：[版本更新日志](版本更新日志)
+**🎉 v1.1.0 已发布 — 代码质量全面加固 + Windows 登录地址修复 + 监控状态按钮语义修正**
+
+- 🏗️ **代码质量加固** ：Handler 层补齐 24 个单元测试（Account CRUD 15 个 + STRM 参数校验 9 个），修复 UpdateAccount 改名时 Cookie 不同步的回归 Bug
+
+- 🛡️ **前端类型安全** ：定义 `TaskApiResponse` / `DirectoryNodeApi` 等 4 个接口，替换 5 处 `any` 类型；为 7 处纯初始化 `useEffect` 添加依赖说明，避免误改
+
+- ⏱️ **时间常量标准化** ：超时/TTL 常量统一使用 `time.Duration`，消除魔法数字（10\*time.Minute 代替裸写 600000ms），JSON 协议保持兼容
+
+- 🚪 **Windows 地址显示修复** ：托盘菜单 / 启动日志中监听地址 `0.0.0.0`、`[::]` 自动替换为 `localhost`，实际监听地址不变，解决 Windows 下默认打开 0.0.0.0 无法访问的问题
+
+- 🔧 **监控状态按钮修正** ：账号不存在时按钮从"停止"改为"从监控列表移除"；异常时保留启动/停止 + 移除双按钮；待保存配置场景显示灰色 disabled「待保存」
+
+- 🧩 **兼容性** ：飞牛 fNOS、Docker、Linux/ARM64 等其他端地址显示与监听行为保持不变，不受本次修改影响
+
+完整变更说明：[版本更新日志](版本更新日志)
 
 ---
 
@@ -80,23 +84,23 @@
 
 ---
 
-
-
 ## 🛠️ 技术架构
 
 | 层级 | 技术选型 |
 |------|---------|
-| 后端 | **Go** (Gin + SQLite) |
+| 后端 | **Go**（Gin + SQLite） |
 | 前端 | **Vite + React + React Router** |
 | UI 组件 | **shadcn/ui** + **Tailwind CSS** + **Radix UI** |
 | 数据库 | **SQLite** |
 | 115 协议 | 自研 SDK（Web + iOS API 双通道） |
 | 通知渠道 | Telegram Bot / Emby Webhook |
 | 系统托盘 | **systray**（Windows / Linux / macOS） |
-| 部署 | **Docker**（linux/amd64 + linux/arm64） + Windows exe + 飞牛 fNOS |
+| 部署 | **Docker**（linux/amd64 + linux/arm64）+ Windows exe + 飞牛 fNOS |
+
+---
 
 ## 🤝 参与贡献
 
 欢迎提交 [Issue](https://github.com/wabisabi926/faststrm/issues) 和 [Pull Request](https://github.com/wabisabi926/faststrm/pulls) 来改进这个项目。
 
-<!-- v0.9.6 sync trigger -->
+<!-- v1.1.0 sync trigger -->
