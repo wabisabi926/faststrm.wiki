@@ -32,7 +32,7 @@ Fast Strm 与 Emby 的集成包含五部分：**媒体库刷新**、**Webhook �
 
 ### 启用步骤
 
-1. 进入「Emby 通知」页面 → 「Emby 反向代理」卡片
+1. 进入「设置 → 通知中心 → Emby」→「Emby 反向代理」卡片
 2. 勾选「启用 Emby 反向代理」
 3. **代理端口**默认 `8097`（确保不与主服务 `8090` 和 Emby `8096` 冲突）
 4. 填写 Emby Server 地址（如 `http://192.168.1.10:8096`）
@@ -74,15 +74,16 @@ Emby 服务器地址: http://192.168.1.10:8097
 | `GET /MediaStream/{id}.{container}` | **302 重定向** — 返回 STRM 文件 URL，交由 `/api/strm` 处理 |
 | `GET /videos/{id}/stream`（Static=true） | **302 重定向** — 直链播放（MKV / MP4 等普通格式） |
 | `GET /videos/{id}/{name}`、`/items/{id}/download`、`/sync/jobitems/{id}/file` | **流拦截** — VIP 原盘 / 特殊格式 / 下载类请求走代理流 |
-| **ISO / BDMV / M2TS / TS 原盘** | **代理流播放（200/206）** — v1.3.2 起走字节 Range 代理，可正常拖动进度，不再 302 后失效 |
+| **ISO / BDMV / BDAV / DVD / Bluray 原盘（默认列表）** | **代理流播放（200/206）** — 走字节 Range 代理，可正常拖动进度，不再 302 后失效 |
+| **M2TS / TS / VOB** | 默认按普通视频 302 直连；某些客户端播不了时可手动加入「强制代理的容器/扩展名」 |
 
-> 说明（v1.5.1 起）：
-> - **反代层**：`isSeekRequiredFormat` 命中 iso/bdmv/m2ts/ts 时走服务端代理流；
-> - **STRM 端点层**：`/api/strm` 也对原盘（iso/bdmv/bdav/dvd/bluray/m2ts/vob/ifo/bup）强制代理，
+> 说明：
+> - **反代层**：命中 `strm.forceProxySeekFormats`（默认 iso/bdmv/bdav/dvd/bluray）时走服务端代理流；
+> - **STRM 端点层**：`/api/strm` 使用同一份 `forceProxyFormats` 列表强制代理，
 >   即使客户端直连 8090 或连 Emby 原生端口也能播；
 > - 两层都有分片并发（默认 10MB×2），大原盘不再因单连接带宽不足卡顿；
-> - 普通视频（mkv/mp4）仍 302 直链，不占 NAS 带宽；
-> - 设置页「原盘强制走代理」可关闭端点层代理（回退旧行为）。
+> - 普通视频（mkv/mp4/m2ts/ts/vob）仍 302 直链，不占 NAS 带宽；
+> - 设置页「强制代理的容器/扩展名」是两层共用的唯一控制：填了才代理，留空 = 全部 302；点「填入默认值」恢复 iso/bdmv/bdav/dvd/bluray。
 | 其他所有 Emby API | **原样透传** — 登录、刮削、通知、管理等完全不受影响 |
 
 ### 日志验证
@@ -118,7 +119,7 @@ Emby 服务器地址: http://192.168.1.10:8097
 ### 启用步骤
 
 1. 先开启 **Emby 反向代理**（见上节，端口如 `8097`），并让 Emby Web 通过反代端口访问
-2. 进入「Emby 通知」页面 → 「Emby 反向代理」卡片
+2. 进入「设置 → 通知中心 → Emby」→「Emby 反向代理」卡片
 3. 勾选 **「外部播放器按钮」**（对应 `emby.externalPlayerEnabled`）
 4. 保存即生效（**热更新，无需重启**）
 5. 打开任意影片详情页，操作区应出现四个播放器按钮
@@ -167,7 +168,7 @@ Emby Web 打开详情页
 
 ### 配置
 
-进入「Emby 通知」页面：
+进入「设置 → 通知中心 → Emby」：
 
 | 字段 | 说明 |
 |------|------|
@@ -179,13 +180,15 @@ Emby Web 打开详情页
 
 ## Webhook 通知
 
+通知统一通过 Telegram 发送，需先在「设置 → 通知中心 → Telegram」启用 Bot；未配置时 Webhook 仍会被接收，但不会推送消息。
+
 ### Emby 端配置
 
 1. Emby → 设置 → 高级 → 插件 → 安装「Webhooks」
 2. 添加 Webhook：
    - URL：`http://faststrm地址:8090/api/emby/webhook`
-   - 事件勾选：项目新增、项目删除、播放开始、播放结束
-3. （可选）在 faststrm 配置 `webhookAuth` 令牌，Emby Webhook URL 加 `?token=xxx`
+   - 事件勾选：项目新增、项目删除、播放开始、播放暂停、播放结束
+3. 在「设置 → 通知中心 → Emby」配置 **Webhook 鉴权密钥（必填）**，Webhook URL 使用 `?auth=xxx`（也支持 `X-Webhook-Auth` 或 `Authorization: Bearer`；旧 `?token=` 仍兼容）
 
 ### faststrm 端配置
 
@@ -227,7 +230,7 @@ Emby webhook 到达（media.added）
 
 ### 启用
 
-进入「Emby 通知」页面 → 「删除同步」卡片：
+进入「设置 → 通知中心 → Emby」→「删除同步」卡片：
 
 1. 勾选「启用删除同步」
 2. **首次启用建议勾选「试运行模式」**（只记日志不删除）
